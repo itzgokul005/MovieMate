@@ -1,0 +1,165 @@
+<!-- ============================================================ -->
+<!-- HOME / DISCOVER PAGE                                          -->
+<!-- ============================================================ -->
+<div data-page="home" class="hidden-page space-y-16 animate-fade-in" id="page-home">
+
+  <div class="flex justify-center">
+    <div class="inline-flex items-center gap-2 bg-white/5 border border-white/10 px-4 py-1.5 rounded-full w-fit">
+      <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+      <span class="text-xs uppercase tracking-widest font-semibold text-cyan-400">Gemini recommendation model active</span>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <div class="text-center space-y-6 py-8 max-w-4xl mx-auto" id="hero-section">
+    <h1 class="text-4xl sm:text-6xl md:text-7xl font-sans tracking-tight leading-[1.05] capitalize mb-6">
+      Can't Decide What To Watch <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#E50914] to-[#6C63FF] font-semibold">Tonight?</span>
+    </h1>
+    <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">
+      Answer 6 quick questions and let MovieMate v2.0 analyze your preferences to find the perfect movie in less than 60 seconds.
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+      <button onclick="Quiz.start()" id="btn-start-quiz"
+        class="w-full sm:w-auto px-8 py-4 bg-[#E50914] hover:bg-red-700 active:scale-95 transition-all rounded-xl font-bold flex items-center justify-center gap-2 shadow-xl shadow-red-900/20 text-white cursor-pointer group">
+        <i data-lucide="sparkles" class="w-5 h-5 text-yellow-300"></i>
+        <span>Start AI Decider Quiz</span>
+        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+      </button>
+      <button onclick="document.getElementById('trending-section').scrollIntoView({behavior:'smooth'})"
+        class="w-full sm:w-auto px-8 py-4 bg-white/10 hover:bg-white/20 active:scale-95 transition-all border border-white/10 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+        <i data-lucide="flame" class="w-5 h-5 text-orange-400"></i>
+        <span>Explore Trending</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section class="bg-white/5 backdrop-blur-md border border-white/10 p-8 rounded-3xl" id="how-works">
+    <h3 class="text-xl md:text-2xl font-bold text-center mb-10 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-white via-gray-200 to-gray-400">
+      ⚡ Real Cinema Intelligence in 3 Simple Steps
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="p-6 bg-gray-900/40 rounded-2xl border border-gray-800 hover:border-gray-700 transition">
+        <div class="w-12 h-12 bg-red-600/10 rounded-xl flex items-center justify-center text-[#E50914] font-bold text-xl mb-4">1</div>
+        <h4 class="text-lg font-bold mb-2">Answer 6 Questions</h4>
+        <p class="text-gray-400 text-sm">Select your current emotional mood, company, duration constraints, and experience themes.</p>
+      </div>
+      <div class="p-6 bg-gray-900/40 rounded-2xl border border-gray-800 hover:border-gray-700 transition">
+        <div class="w-12 h-12 bg-purple-600/10 rounded-xl flex items-center justify-center text-[#6C63FF] font-bold text-xl mb-4">2</div>
+        <h4 class="text-lg font-bold mb-2">Analyze Preference Engine</h4>
+        <p class="text-gray-400 text-sm">Our server uses Gemini 3.5 AI and multi-dimensional filtering to scan and compute optimal matches.</p>
+      </div>
+      <div class="p-6 bg-gray-900/40 rounded-2xl border border-gray-800 hover:border-gray-700 transition">
+        <div class="w-12 h-12 bg-cyan-600/10 rounded-xl flex items-center justify-center text-[#00D4FF] font-bold text-xl mb-4">3</div>
+        <h4 class="text-lg font-bold mb-2">Instant Perfect Cinema Match</h4>
+        <p class="text-gray-400 text-sm">Get top tailored matches with high confidence ratings, video trailer access, and custom explanations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRENDING CATALOG -->
+  <div class="pt-6 border-t border-gray-800" id="trending-section">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <h2 class="text-2xl md:text-3xl font-extrabold tracking-tight">🔥 Trending Global Catalog</h2>
+        <p class="text-gray-400 text-sm mt-1">Explore popular today, user favorites, and award-winning masterworks</p>
+      </div>
+      <div class="relative w-full md:w-80">
+        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-gray-500">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </span>
+        <input type="text" id="search-input" placeholder="Search title, genre, director..." oninput="Catalog.onSearch(this.value)"
+          class="w-full bg-[#111625] text-white pl-10 pr-4 py-2.5 rounded-xl border border-gray-700/60 focus:outline-none focus:border-[#E50914] text-sm transition" />
+        <button onclick="Catalog.clearSearch()" id="search-clear-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-white">Clear</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8" id="movie-grid"></div>
+  </div>
+
+  <!-- STATS -->
+  <section class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center py-8">
+    <div class="space-y-6">
+      <h3 class="text-3xl md:text-4xl font-extrabold tracking-tight leading-tight">
+        The End of Endless Scrolling is <span class="text-[#E50914]">Here</span>
+      </h3>
+      <p class="text-gray-400 font-light leading-relaxed">
+        The average modern consumer spends over 18 minutes seeking what show to enjoy. MovieMate uses direct contextual feedback and conversational Gemini logic to match your real emotional expectations.
+      </p>
+      <div class="grid grid-cols-2 gap-4 pt-2">
+        <div class="p-4 bg-white/5 border border-white/10 rounded-xl text-center">
+          <span class="block text-3xl font-black text-[#E50914]">94%</span>
+          <span class="text-xs text-gray-500 uppercase tracking-widest mt-1 block">Accurate match rate</span>
+        </div>
+        <div class="p-4 bg-white/5 border border-white/10 rounded-xl text-center">
+          <span class="block text-3xl font-black text-cyan-400">&lt; 30s</span>
+          <span class="text-xs text-gray-500 uppercase tracking-widest mt-1 block">Average selection time</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="h-[280px] bg-gradient-to-tr from-[#E50914]/20 via-[#6C63FF]/10 to-transparent border border-white/10 rounded-3xl p-6 flex flex-col justify-center relative overflow-hidden">
+      <div class="absolute top-4 right-4 w-20 h-20 bg-[#6C63FF] rounded-full blur-[40px] opacity-20"></div>
+      <div class="space-y-3 relative z-10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-red-600/20 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5 text-[#E50914]"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white">Dynamic Content Filtering</h4>
+            <p class="text-xs text-gray-500">Heuristics match duration, subthemes, and emotional output</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-cyan-600/20 flex items-center justify-center">
+            <i data-lucide="bot" class="w-5 h-5 text-cyan-400"></i>
+          </div>
+          <div>
+            <h4 class="text-sm font-bold text-white">Gemini 3.5 AI Core integration</h4>
+            <p class="text-xs text-gray-500">Retrieves real-world reviews, trivia &amp; cast info in realtime</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GENRES -->
+  <section class="space-y-6">
+    <div class="text-center">
+      <h3 class="text-2xl font-bold">Populer Genres Described</h3>
+      <p class="text-sm text-gray-400 mt-1">Sift through customized film tags inside the MovieMate engine</p>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      {% for name, desc in genre_descriptions.items() %}
+      <div onclick="Catalog.searchGenre('{{ name }}')"
+        class="p-4 bg-white/5 border border-white/10 rounded-2xl hover:border-[#6C63FF]/80 transition-all cursor-pointer group hover:bg-[#6C63FF]/5 text-left">
+        <span class="block font-bold text-white group-hover:text-[#6C63FF] transition text-sm sm:text-base">{{ name }}</span>
+        <span class="text-xs text-gray-500 block mt-1 line-clamp-2">{{ desc }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="bg-gradient-to-b from-white/5 to-transparent border border-white/10 p-8 rounded-3xl space-y-8">
+    <h3 class="text-xl md:text-2xl font-bold text-center tracking-wide">🎬 Loved by Cinema Aficionados</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="p-6 bg-[#0E1321] rounded-2xl border border-gray-800">
+        <p class="text-sm text-gray-300 italic">"I usually waste my entire evening scrolling Netflix trying to agree with my partner. MovieMate found us 'Get Out' on the first try. Genuinely mind-blowing!"</p>
+        <div class="mt-4 flex items-center gap-2">
+          <span class="text-xs font-bold text-white">Sarah Jenkins</span>
+          <span class="text-[10px] text-red-500">Verified Cinephile</span>
+        </div>
+      </div>
+      <div class="p-6 bg-[#0E1321] rounded-2xl border border-gray-800">
+        <p class="text-sm text-gray-300 italic">"The AI Bot is incredibly fun. I typed 'Recommend space movies with high scientific realism but heavy drama' and got a tailor-made watchlist."</p>
+        <div class="mt-4 flex items-center gap-2">
+          <span class="text-xs font-bold text-white">Marco DeVries</span>
+          <span class="text-[10px] text-purple-500">Cinema Enthusiast</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

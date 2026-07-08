@@ -1,0 +1,24 @@
+<!-- ============================================================ -->
+<!-- WATCHLIST MANAGER                                             -->
+<!-- ============================================================ -->
+<div data-page="watchlist" class="hidden-page space-y-8 animate-fade-in" id="page-watchlist">
+  <div>
+    <h2 class="text-2xl md:text-4xl font-extrabold tracking-tight">My Personal Watchlist</h2>
+    <p class="text-sm text-gray-400 mt-1">Movies you plan to watch or saved for a cozy night</p>
+  </div>
+
+  <div id="watchlist-empty" class="hidden min-h-[250px] flex-col items-center justify-center text-center space-y-4 bg-white/5 border border-white/10 rounded-2xl p-6">
+    <i data-lucide="bookmark" class="w-10 h-10 text-gray-600"></i>
+    <h3 class="text-lg font-bold">Your watchlist is currently empty</h3>
+    <p class="text-gray-400 text-sm max-w-sm">Add movies to your watchlist from the catalog list or recommendation pages.</p>
+    <button onclick="Nav.setPage('home')" class="px-5 py-2.5 bg-[#E50914] text-white font-bold rounded-lg text-sm">Browse Catalog</button>
+  </div>
+
+  <div id="watchlist-grid" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+
+  <div class="pt-8 border-t border-gray-800">
+    <h3 class="text-xl font-bold mb-4">Saved Favorites</h3>
+    <p id="favorites-empty" class="hidden text-xs text-gray-500">No favorite items marked yet.</p>
+    <div id="favorites-list" class="flex flex-wrap gap-4"></div>
+  </div>
+</div>

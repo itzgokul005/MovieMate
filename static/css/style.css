@@ -1,0 +1,82 @@
+/* MovieMate - custom styles (port of the original src/index.css)
+   Tailwind utility classes are provided via the Tailwind CDN script in
+   templates/index.html, so this file only contains the bespoke,
+   non-utility pieces: text/box glow helpers, the cinematic scrollbar,
+   and the aurora / loading-bar keyframe animations. */
+
+.text-glow {
+  text-shadow: 0 0 15px rgba(229, 9, 20, 0.4);
+}
+.box-glow-red {
+  box-shadow: 0 0 25px rgba(229, 9, 20, 0.25);
+}
+.box-glow-purple {
+  box-shadow: 0 0 25px rgba(108, 99, 255, 0.25);
+}
+
+/* Custom scrollbar to match cinematic dark theme */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0F19;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #EF4444;
+}
+
+/* Custom smooth heartbeat pulses */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.15; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(1.05); }
+}
+.aurora-blur-1 { animation: pulseGlow 10s ease-in-out infinite; }
+.aurora-blur-2 { animation: pulseGlow 8s ease-in-out infinite alternate; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.4s ease-out; }
+
+@keyframes loadingBar {
+  0% { width: 10%; }
+  50% { width: 85%; }
+  100% { width: 40%; }
+}
+.animate-loading-bar { animation: loadingBar 1.8s ease-in-out infinite; }
+
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+.animate-beat { animation: beat 1.2s ease-in-out infinite; }
+
+/* Simple line-clamp utilities (Tailwind CDN includes the plugin by
+   default in recent builds, but we define them explicitly for safety) */
+.line-clamp-1 {
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+}
+.line-clamp-2 {
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.line-clamp-3 {
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Ensure hidden pages never take up layout space */
+[data-page].hidden-page {
+  display: none !important;
+}

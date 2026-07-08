@@ -1,0 +1,140 @@
+<!-- ============================================================ -->
+<!-- ADMIN DASHBOARD                                               -->
+<!-- ============================================================ -->
+<div data-page="admin" class="hidden-page space-y-10 animate-fade-in" id="page-admin">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h2 class="text-2xl md:text-4xl font-extrabold tracking-tight">MovieMate Admin Console</h2>
+      <p class="text-sm text-gray-400 mt-1">Track recommendation intelligence, active catalog and moods</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs bg-cyan-400/10 text-cyan-400 px-3 py-1.5 rounded-full border border-cyan-400/30">
+      <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+      <span>System Health: Nominal</span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+    <div class="bg-[#0f1424] border border-white/10 p-5 rounded-2xl">
+      <i data-lucide="trending-up" class="w-5 h-5 text-[#E50914] mb-2"></i>
+      <span class="text-2xl font-black block" id="admin-stat-total">42</span>
+      <span class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Total Rec requests</span>
+    </div>
+    <div class="bg-[#0f1424] border border-white/10 p-5 rounded-2xl">
+      <i data-lucide="users" class="w-5 h-5 text-purple-500 mb-2"></i>
+      <span class="text-2xl font-black block" id="admin-stat-users">12</span>
+      <span class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Registered Users</span>
+    </div>
+    <div class="bg-[#0f1424] border border-white/10 p-5 rounded-2xl">
+      <i data-lucide="film" class="w-5 h-5 text-cyan-400 mb-2"></i>
+      <span class="text-2xl font-black block" id="admin-stat-movies">0</span>
+      <span class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Active Catalog Movies</span>
+    </div>
+    <div class="bg-[#0f1424] border border-white/10 p-5 rounded-2xl">
+      <i data-lucide="clock" class="w-5 h-5 text-green-500 mb-2"></i>
+      <span class="text-2xl font-black block" id="admin-stat-recent">0</span>
+      <span class="text-[10px] text-gray-500 uppercase tracking-wider font-bold">Recent Live Requests</span>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="admin-charts">
+    <div class="bg-[#0f1424] border border-white/10 p-6 rounded-2xl space-y-4">
+      <h4 class="font-extrabold text-sm uppercase tracking-wider text-gray-300 flex items-center gap-1">
+        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#E50914]"></i> Top Requested Genres
+      </h4>
+      <div class="h-[240px]"><canvas id="genre-chart"></canvas></div>
+    </div>
+    <div class="bg-[#0f1424] border border-white/10 p-6 rounded-2xl space-y-4">
+      <h4 class="font-extrabold text-sm uppercase tracking-wider text-gray-300 flex items-center gap-1">
+        <i data-lucide="smile" class="w-4 h-4 text-purple-400"></i> Active User Mood Distribution
+      </h4>
+      <div class="h-[240px]"><canvas id="mood-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- CATALOG MANAGER -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="bg-[#0f1424] border border-white/10 p-6 rounded-2xl md:col-span-1 space-y-4 text-xs">
+      <h4 class="text-sm font-extrabold pb-2 border-b border-gray-800 flex items-center gap-1 text-white">
+        <i data-lucide="plus" class="w-4 h-4 text-[#E50914]"></i> Add New Custom Movie
+      </h4>
+
+      <div id="admin-add-success" class="hidden p-2.5 bg-green-500/15 border border-green-500/40 text-green-400 font-bold rounded-lg text-[11px]"></div>
+
+      <form onsubmit="Admin.addMovie(event)" class="space-y-3.5">
+        <div>
+          <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1">Movie Title *</label>
+          <input type="text" required id="admin-new-title" placeholder="e.g. Gladiator II"
+            class="w-full bg-[#0B0F19] text-white px-3 py-2 rounded-lg border border-white/10 focus:outline-none focus:border-red-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1">Release Year</label>
+            <input type="number" id="admin-new-year" value="2025" class="w-full bg-[#0B0F19] text-white px-3 py-2 rounded-lg border border-white/10 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1">IMDb Rating</label>
+            <input type="number" step="0.1" id="admin-new-rating" value="8.0" class="w-full bg-[#0B0F19] text-white px-3 py-2 rounded-lg border border-white/10 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1 font-mono">Genres (Select up to 3)</label>
+          <div class="flex flex-wrap gap-1 pt-1" id="admin-new-genres"></div>
+        </div>
+        <div>
+          <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1">Duration Runtime</label>
+          <input type="text" id="admin-new-runtime" placeholder="e.g. 142 min" value="120 min"
+            class="w-full bg-[#0B0F19] text-white px-3 py-2 rounded-lg border border-white/10 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1 font-mono">Short Description</label>
+          <textarea id="admin-new-description" placeholder="e.g. A former Roman General sets out..."
+            class="w-full bg-[#0B0F19] text-white px-3 py-2 rounded-lg border border-white/10 focus:outline-none h-14"></textarea>
+        </div>
+        <div>
+          <label class="text-[10px] text-gray-400 uppercase tracking-widest font-bold block mb-1">Director Name</label>
+          <input type="text" id="admin-new-director" placeholder="e.g. Ridley Scott"
+            class="w-full bg-[#0B0F19] text-white px-3 py-2 rounded-lg border border-white/10 focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-[#E50914] hover:bg-red-700 text-white font-bold rounded-lg tracking-wider text-xs block transition">
+          SAVE MOVIE TO DATABASE
+        </button>
+      </form>
+    </div>
+
+    <div class="bg-[#0f1424] border border-white/10 p-6 rounded-2xl md:col-span-2 space-y-4">
+      <h4 class="text-sm font-extrabold pb-2 border-b border-gray-800 flex items-center justify-between">
+        <span>🛠️ Active System Catalogue (<span id="admin-catalog-count">0</span>)</span>
+        <span class="text-[10px] text-[#E50914]">Admin Override Rules Enabled</span>
+      </h4>
+      <div class="max-h-[500px] overflow-y-auto space-y-2 pr-1" id="admin-catalog-list"></div>
+    </div>
+  </div>
+
+  <!-- AUDIT LOGS -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pt-8 border-t border-white/5">
+    <div class="bg-[#0f1424] border border-white/10 p-6 rounded-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-800">
+        <h4 class="text-sm font-extrabold flex items-center gap-2 text-white">
+          <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
+          <span>Real-Time Audit Activity Logs</span>
+        </h4>
+        <span class="text-[10px] text-emerald-400 font-bold bg-emerald-400/10 px-2 py-0.5 rounded animate-pulse">LIVE TRACKING</span>
+      </div>
+      <div class="max-h-[360px] overflow-y-auto space-y-2.5 pr-1 font-sans text-xs" id="admin-actions-log"></div>
+    </div>
+
+    <div class="bg-[#0f1424] border border-white/10 p-6 rounded-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-gray-800">
+        <h4 class="text-sm font-extrabold flex items-center gap-2 text-white">
+          <i data-lucide="sparkles" class="w-4 h-4 text-yellow-400"></i>
+          <span>Saved AI Recommendations History</span>
+        </h4>
+        <span class="text-[10px] text-yellow-400 font-bold bg-yellow-400/10 px-2 py-0.5 rounded">PERSISTENT STORAGE</span>
+      </div>
+      <div class="max-h-[360px] overflow-y-auto space-y-2.5 pr-1 text-xs font-sans" id="admin-recs-log"></div>
+    </div>
+  </div>
+
+</div>

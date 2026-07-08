@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOVIEMATE | Smart AI Decider &amp; Catalog</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>" />
+
+  <!-- Tailwind CSS (utility classes, JIT/CDN build - matches original @tailwindcss/vite output) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide icon set (vanilla JS equivalent of lucide-react) -->
+  <script src="https://unpkg.com/[email protected]/dist/umd/lucide.min.js"></script>
+  <!-- Chart.js (vanilla JS equivalent of recharts, used only on the Admin dashboard) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="min-h-screen bg-[#0B0F19] text-white font-sans overflow-x-hidden selection:bg-red-600 selection:text-white">
+
+  <!-- ============================================================ -->
+  <!-- LOGIN SCREEN (shown when there is no active session)          -->
+  <!-- ============================================================ -->
+  <div id="login-screen-root" class="min-h-screen bg-[#0B0F19] text-white flex flex-col font-sans justify-center items-center relative overflow-hidden p-6">
+    <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#E50914] rounded-full blur-[160px] opacity-[0.14] pointer-events-none"></div>
+    <div class="absolute bottom-[20%] right-[-5%] w-[40%] h-[40%] bg-[#6C63FF] rounded-full blur-[140px] opacity-[0.11] pointer-events-none"></div>
+
+    <div class="w-full max-w-md p-2" id="login-container-card">
+      <div class="text-center mb-8 space-y-3">
+        <div class="inline-flex items-center justify-center p-3 bg-red-600/15 rounded-2xl border border-red-600/30 text-[#E50914] shadow-lg shadow-red-600/5 mb-2">
+          <i data-lucide="film" class="w-8 h-8"></i>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black tracking-widest text-white uppercase select-none">
+          MOVIE<span class="text-[#E50914]">MATE</span>
+        </h1>
+        <p class="text-gray-400 text-xs tracking-wider uppercase font-medium max-w-xs mx-auto">
+          Premium AI Decider &amp; Media Catalogue Companion
+        </p>
+      </div>
+
+      <div class="bg-[#0f1424]/80 backdrop-blur-xl border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl relative">
+        <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#E50914] to-[#6C63FF] rounded-t-2xl"></div>
+
+        <div class="flex border-b border-white/5 pb-4 mb-6" id="login-tabs">
+          <button onclick="Auth.switchTab('signin')" id="tab-btn-signin"
+            class="flex-1 text-center py-2 text-xs md:text-sm font-extrabold tracking-widest uppercase transition-all duration-300 cursor-pointer text-[#E50914] border-b-2 border-[#E50914] pb-2">
+            SIGN IN
+          </button>
+          <button onclick="Auth.switchTab('signup')" id="tab-btn-signup"
+            class="flex-1 text-center py-2 text-xs md:text-sm font-extrabold tracking-widest uppercase transition-all duration-300 cursor-pointer text-gray-500 hover:text-gray-300">
+            CREATE ACCOUNT
+          </button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="signin-form" onsubmit="Auth.submitLogin(event)" class="space-y-4">
+          <div id="login-error" class="hidden p-3 bg-red-600/10 border border-red-600/30 text-red-400 font-bold text-xs rounded-xl flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+            <span id="login-error-text"></span>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] text-gray-400 uppercase tracking-widest font-extrabold">Username</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </div>
+              <input type="text" id="login-username" required placeholder="Enter username"
+                class="w-full bg-[#0B0F19] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-[#E50914] transition-all" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] text-gray-400 uppercase tracking-widest font-extrabold">Password</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                <i data-lucide="lock" class="w-4 h-4"></i>
+              </div>
+              <input type="password" id="login-password" required placeholder="Enter password"
+                class="w-full bg-[#0B0F19] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-[#E50914] transition-all" />
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit-btn"
+            class="w-full py-3.5 bg-[#E50914] hover:bg-red-700 disabled:opacity-50 text-white font-bold rounded-xl tracking-wider text-xs md:text-sm uppercase cursor-pointer transition shadow-lg shadow-red-600/10">
+            Sign In
+          </button>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signup-form" onsubmit="Auth.submitSignup(event)" class="space-y-4 hidden">
+          <div id="signup-error" class="hidden p-3 bg-red-600/10 border border-red-600/30 text-red-400 font-bold text-xs rounded-xl flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 flex-shrink-0"></i>
+            <span id="signup-error-text"></span>
+          </div>
+          <div id="signup-success" class="hidden p-3 bg-green-500/15 border border-green-500/40 text-green-400 font-bold text-xs rounded-xl flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 flex-shrink-0 text-green-400"></i>
+            <span id="signup-success-text"></span>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] text-gray-400 uppercase tracking-widest font-extrabold">Your Name</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                <i data-lucide="bookmark" class="w-4 h-4"></i>
+              </div>
+              <input type="text" id="signup-name" required placeholder="e.g. Goku"
+                class="w-full bg-[#0B0F19] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-[#E50914] transition-all" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <label class="text-[10px] text-gray-400 uppercase tracking-widest font-extrabold">Username</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                  <i data-lucide="user" class="w-4 h-4"></i>
+                </div>
+                <input type="text" id="signup-username" required placeholder="e.g. goku12"
+                  class="w-full bg-[#0B0F19] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-[#E50914] transition-all" />
+              </div>
+            </div>
+            <div class="space-y-1">
+              <label class="text-[10px] text-gray-400 uppercase tracking-widest font-extrabold">Password</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                  <i data-lucide="lock" class="w-4 h-4"></i>
+                </div>
+                <input type="password" id="signup-password" required placeholder="Min 6 characters"
+                  class="w-full bg-[#0B0F19] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-xs text-white focus:outline-none focus:border-[#E50914] transition-all" />
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-[10px] text-gray-400 uppercase tracking-widest font-extrabold">Email Address</label>
+            <div class="relative">
+              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-500">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+              </div>
+              <input type="email" id="signup-email" placeholder="user@example.com"
+                class="w-full bg-[#0B0F19] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white focus:outline-none focus:border-[#E50914] transition-all" />
+            </div>
+          </div>
+
+          <button type="submit" id="signup-submit-btn"
+            class="w-full py-3.5 bg-[#E50914] hover:bg-red-700 disabled:opacity-50 text-white font-bold rounded-xl tracking-wider text-xs md:text-sm uppercase cursor-pointer transition shadow-lg shadow-red-600/10">
+            Register Profile
+          </button>
+        </form>
+      </div>
+
+      <div class="mt-6 bg-[#0f1424]/40 border border-white/5 rounded-xl p-4 text-xs space-y-2 max-w-sm mx-auto">
+        <div class="text-gray-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-yellow-400"></i>
+          <span>System Credentials Quick Guide</span>
+        </div>
+        <div class="text-gray-400 text-[11px] leading-relaxed space-y-1.5">
+          <div>
+            <span class="text-[#E50914] font-extrabold">Administrator Goku:</span>
+            <div class="bg-black/40 p-2 rounded mt-1 font-mono text-[10px] flex flex-col space-y-0.5">
+              <div>Username: <strong class="text-white">goku005</strong></div>
+              <div>Password: <strong class="text-white">goku005@</strong></div>
+            </div>
+          </div>
+          <div>
+            <span class="text-[#6C63FF] font-extrabold">Standard Spectator:</span>
+            <p class="mt-0.5">Click <strong class="text-white">Create Account</strong> to establish your own persistent profile dynamically.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MAIN APP SHELL (shown once logged in)                         -->
+  <!-- ============================================================ -->
+  <div id="moviemate-root" class="hidden min-h-screen bg-[#0B0F19] text-white flex flex-col font-sans overflow-x-hidden">
+
+    <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#E50914] rounded-full blur-[160px] opacity-[0.14] pointer-events-none aurora-blur-1"></div>
+    <div class="absolute bottom-[20%] right-[-5%] w-[40%] h-[40%] bg-[#6C63FF] rounded-full blur-[140px] opacity-[0.11] pointer-events-none aurora-blur-2"></div>
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-50 bg-[#0B0F19]/80 backdrop-blur-md border-b border-gray-800/80 px-4 py-3 md:px-8">
+      <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <div onclick="Nav.setPage('home')" class="flex items-center gap-2 cursor-pointer group" id="logo-container">
+          <div class="bg-gradient-to-tr from-[#E50914] to-[#6C63FF] p-2 rounded-xl text-white shadow-lg shadow-red-500/20 group-hover:scale-105 transition-all">
+            <i data-lucide="film" class="w-5 h-5"></i>
+          </div>
+          <span class="text-xl font-bold tracking-wider text-white flex items-center gap-1">
+            MOVIE<span class="text-[#E50914]">MATE</span>
+          </span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1" id="nav-desktop"></nav>
+
+        <div class="flex items-center gap-3">
+          <button onclick="Nav.setPage('profile')" class="flex items-center gap-2 border border-gray-700/60 bg-gray-800/40 p-1 pr-3 pl-1.5 rounded-full hover:bg-gray-800 transition-all cursor-pointer" id="user-profile-badge">
+            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-500 flex items-center justify-center text-white font-semibold text-xs tracking-wide shadow-md" id="header-user-initials">--</div>
+            <span class="hidden sm:inline text-xs text-gray-300 font-medium" id="header-user-name">-</span>
+          </button>
+          <button onclick="Auth.logout()" class="px-3 py-1.5 bg-red-600/10 text-red-500 hover:bg-[#E50914] hover:text-white border border-red-500/20 text-[11px] font-extrabold tracking-wider rounded-lg transition-all cursor-pointer uppercase" title="Secure logout of your session">
+            Log Out
+          </button>
+        </div>
+      </div>
+
+      <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden bg-[#0B0F19]/90 backdrop-blur-lg border-t border-gray-800/80 p-2 flex items-center justify-around shadow-2xl" id="nav-mobile"></div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 md:px-8 py-6 relative z-10">
+
+      {% include 'pages/home.html' %}
+      {% include 'pages/quiz.html' %}
+      {% include 'pages/results.html' %}
+      {% include 'pages/chat.html' %}
+      {% include 'pages/watchlist.html' %}
+      {% include 'pages/profile.html' %}
+      {% include 'pages/admin.html' %}
+
+    </main>
+
+    <!-- TRAILER MODAL -->
+    <div id="trailer-modal" onclick="Player.closeTrailer(event)" class="hidden fixed inset-0 z-50 bg-[#0B0F19]/95 backdrop-blur-md items-center justify-center p-4">
+      <div onclick="event.stopPropagation()" class="w-full max-w-4xl bg-black border border-white/10 rounded-2xl overflow-hidden shadow-2xl relative">
+        <div class="absolute top-4 right-4 z-10">
+          <button onclick="Player.closeTrailer()" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-extrabold text-xs tracking-wider rounded-lg">
+            CLOSE [X]
+          </button>
+        </div>
+        <div class="aspect-video w-full">
+          <iframe id="trailer-iframe" src="" title="MovieMate Cinema Preview Trailer" frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen
+            class="w-full h-full"></iframe>
+        </div>
+        <div class="p-4 bg-gray-950 text-center">
+          <p class="text-xs text-gray-400 font-mono">Running in live cinema stream state • Press escape or click outside to dismiss.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- FLOATING AI LAUNCHER -->
+    <div onclick="Nav.setPage('chat')" id="floating-ai-launcher"
+      class="fixed bottom-20 md:bottom-8 right-6 z-40 bg-[#6C63FF] hover:bg-[#5249ea] text-white p-4 rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-all cursor-pointer flex items-center gap-2 group border border-white/15">
+      <div class="relative">
+        <span class="w-2 h-2 bg-red-500 rounded-full animate-ping absolute -top-1 -right-1"></span>
+        <i data-lucide="message-square" class="w-5 h-5"></i>
+      </div>
+      <span class="text-xs font-black tracking-wide pr-1 hidden md:inline">Ask MovieMate AI</span>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#0B0F19] border-t border-gray-800/80 text-gray-400 py-12 px-6 mt-16 pb-24 md:pb-12">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="bg-[#E50914] p-1.5 rounded-lg text-white">
+              <i data-lucide="film" class="w-5 h-5"></i>
+            </div>
+            <span class="text-lg font-bold text-white tracking-wider">MOVIE<span class="text-[#E50914]">MATE</span></span>
+          </div>
+          <p class="text-gray-400 text-sm max-w-sm">
+            The personalized AI movie recommendation machine that helps you find your next cinema masterpiece in less than 60 seconds.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-white text-sm font-semibold mb-4 uppercase tracking-wider">Data &amp; Intel</h4>
+          <ul class="space-y-2 text-sm text-gray-500">
+            <li>Powered by Gemini 3.5</li>
+            <li>TMDB Cloud Posters</li>
+            <li>Heuristic Engine v2.0</li>
+            <li>Interactive Chat Assistant</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-white text-sm font-semibold mb-4 uppercase tracking-wider">Legal &amp; Credits</h4>
+          <ul class="space-y-2 text-sm text-gray-500">
+            <li class="flex items-center gap-1">Made with <i data-lucide="heart" class="w-3.5 h-3.5 text-[#E50914]"></i> for cinema lovers</li>
+            <li>Developer Console</li>
+            <li>Terms of Service</li>
+            <li>Privacy Policy</li>
+          </ul>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto border-t border-gray-900 mt-8 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-600">
+        <p>© <span id="footer-year"></span> MovieMate Inc. All rights reserved.</p>
+        <p class="mt-2 sm:mt-0">Design theme: Immersive UI v2.0</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- App state & data passed from Flask -->
+  <script>
+    window.QUESTIONS = {{ questions | tojson }};
+    window.GENRE_DESCRIPTIONS = {{ genre_descriptions | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

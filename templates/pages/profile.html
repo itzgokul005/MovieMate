@@ -1,0 +1,35 @@
+<!-- ============================================================ -->
+<!-- PROFILE PAGE                                                  -->
+<!-- ============================================================ -->
+<div data-page="profile" class="hidden-page max-w-2xl mx-auto space-y-8 animate-fade-in" id="page-profile">
+  <div class="bg-white/5 border border-white/10 rounded-3xl p-6 md:p-10 space-y-6">
+
+    <div class="flex items-center gap-4">
+      <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-purple-500 to-indigo-500 flex items-center justify-center text-white font-black text-2xl shadow-xl" id="profile-avatar">--</div>
+      <div>
+        <h3 class="text-xl md:text-2xl font-bold" id="profile-name">-</h3>
+        <p class="text-xs text-red-500 font-mono">Premium Cinephile Member</p>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div>
+        <span class="text-gray-500 block uppercase font-bold tracking-widest text-[9px] mb-1">Email Address</span>
+        <span class="text-white text-sm bg-gray-950 px-3 py-2.5 rounded-xl block border border-white/5" id="profile-email">-</span>
+      </div>
+      <div>
+        <span class="text-gray-500 block uppercase font-bold tracking-widest text-[9px] mb-1">My Favorite Genres</span>
+        <div class="flex flex-wrap gap-1.5 pt-1" id="profile-genres"></div>
+      </div>
+    </div>
+
+    <div class="pt-6 border-t border-gray-800">
+      <h4 class="text-base font-bold mb-4 flex items-center gap-1.5">
+        <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i> Previous Recommendation History
+      </h4>
+      <p id="profile-history-empty" class="hidden text-xs text-gray-500">No previous dynamic recommendation instances recorded yet.</p>
+      <div id="profile-history" class="space-y-4"></div>
+    </div>
+
+  </div>
+</div>
