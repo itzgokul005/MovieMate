@@ -17,7 +17,7 @@ from flask import Blueprint, request, jsonify, current_app
 
 from models import db, Movie, ActionLog, SavedRecommendation, RecommendationHistoryEntry
 from services.utils import get_genre_placeholder_image
-from services import gemini_service
+from services import gemini_service, tmdb_service
 from services.recommendation_service import heuristic_recommend
 
 movies_bp = Blueprint('movies', __name__, url_prefix='/api')
@@ -41,19 +41,36 @@ def add_movie():
     genres_list = genres if isinstance(genres, list) else [genres]
     cast_val = data.get('cast')
     cast_list = cast_val if isinstance(cast_val, list) else ([cast_val] if cast_val else ['Lead Actor'])
+    year = int(data.get('year') or datetime.utcnow().year)
+
+    poster_url = data.get('posterUrl')
+    backdrop_url = data.get('backdropUrl')
+    if not poster_url:
+        # Try to find real artwork via TMDB first (if configured), then
+        # fall back to generated placeholder art.
+        api_key = current_app.config.get('TMDB_API_KEY')
+        if tmdb_service.is_configured(api_key):
+            tmdb_poster, tmdb_backdrop = tmdb_service.fetch_real_artwork(api_key, title, year)
+            poster_url = tmdb_poster
+            backdrop_url = backdrop_url or tmdb_backdrop
+        if not poster_url:
+            poster_url = get_genre_placeholder_image(genres_list, title, 'poster')
+        if not backdrop_url:
+            backdrop_url = get_genre_placeholder_image(genres_list, title, 'backdrop')
 
     movie = Movie(
         id=f'm_custom_{int(time.time() * 1000)}_{uuid.uuid4().hex[:6]}',
         title=title,
-        year=int(data.get('year') or datetime.utcnow().year),
+        year=year,
         rating=float(data.get('rating') or 7.5),
         runtime=data.get('runtime') or '120 min',
         description=data.get('description') or 'Custom added movie description.',
         full_synopsis=data.get('fullSynopsis') or data.get('description') or 'Full movie synopsis.',
-        poster_url=data.get('posterUrl') or get_genre_placeholder_image(genres_list, title, 'poster'),
-        backdrop_url=data.get('backdropUrl') or get_genre_placeholder_image(genres_list, title, 'backdrop'),
-        trailer_url=data.get('trailerUrl') or 'YoHD9XEInc0',
+        poster_url=poster_url,
+        backdrop_url=backdrop_url,
+        trailer_url=data.get('trailerUrl') or None,
         director=data.get('director') or 'Unknown Director',
+        language=data.get('language') or 'English',
         created_by='admin',
     )
     movie.genres = genres_list

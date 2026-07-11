@@ -81,6 +81,34 @@ def create_app(env_name=None):
             genre_descriptions=GENRE_DESCRIPTIONS,
         )
 
+    @app.cli.command('fetch-posters')
+    def fetch_posters_command():
+        """
+        Backfill real poster/backdrop artwork from TMDB for every movie in
+        the catalog (requires TMDB_API_KEY to be set in .env).
+
+        Usage:
+            flask --app app.py fetch-posters
+        """
+        from services import tmdb_service
+
+        api_key = app.config.get('TMDB_API_KEY')
+        if not tmdb_service.is_configured(api_key):
+            print('TMDB_API_KEY is not set in your .env file.')
+            print('Get a free key at https://www.themoviedb.org/settings/api and try again.')
+            return
+
+        movies = Movie.query.all()
+        print(f'Looking up real artwork for {len(movies)} movies on TMDB...')
+
+        def _progress(idx, total, title, found):
+            status = 'found' if found else 'no match'
+            print(f'  [{idx}/{total}] {title} - {status}')
+
+        updated, total = tmdb_service.backfill_all_movies(api_key, movies, on_progress=_progress)
+        db.session.commit()
+        print(f'Done. Updated {updated} of {total} movies with real TMDB artwork.')
+
     return app
 
 
@@ -111,6 +139,7 @@ def _seed_database():
                 backdrop_url=movie_data['backdropUrl'],
                 trailer_url=movie_data['trailerUrl'],
                 director=movie_data['director'],
+                language=movie_data.get('language', 'English'),
                 created_by=movie_data['createdBy'],
             )
             movie.genres = movie_data['genres']

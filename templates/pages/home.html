@@ -75,7 +75,20 @@
       </div>
     </div>
 
+    <div class="flex flex-wrap items-center gap-2 mt-4" id="language-filter-chips">
+      <span class="text-[10px] text-gray-600 uppercase tracking-widest font-bold mr-1">Language:</span>
+      <button onclick="Catalog.setLanguageFilter('all')" data-lang-filter="all" class="lang-filter-chip text-xs px-3 py-1.5 rounded-full border transition">All</button>
+      <button onclick="Catalog.setLanguageFilter('English')" data-lang-filter="English" class="lang-filter-chip text-xs px-3 py-1.5 rounded-full border transition">English</button>
+      <button onclick="Catalog.setLanguageFilter('Tamil')" data-lang-filter="Tamil" class="lang-filter-chip text-xs px-3 py-1.5 rounded-full border transition">Tamil</button>
+    </div>
+
     <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-8" id="movie-grid"></div>
+    <div class="flex justify-center mt-8" id="movie-grid-load-more-wrap">
+      <button onclick="Catalog.loadMore()" id="movie-grid-load-more"
+        class="hidden px-6 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold rounded-xl transition">
+        Show More Movies
+      </button>
+    </div>
   </div>
 
   <!-- STATS -->

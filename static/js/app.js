@@ -274,6 +274,9 @@ function movieCardHTML(movie) {
   const matchBadge = movie.matchPercentage
     ? `<div class="absolute top-2 left-2 bg-black/70 backdrop-blur px-2 py-1 rounded-lg text-[10px] font-black text-cyan-400 border border-cyan-400/30">${movie.matchPercentage}% MATCH</div>`
     : '';
+  const langBadge = movie.language && movie.language !== 'English'
+    ? `<div class="absolute bottom-2 right-2 bg-[#6C63FF]/90 backdrop-blur px-1.5 py-0.5 rounded text-[9px] font-bold text-white">${escapeHtml(movie.language)}</div>`
+    : '';
   return `
     <div class="group relative bg-[#111625] border border-white/5 rounded-2xl overflow-hidden hover:border-red-600/50 transition-all cursor-pointer hover:-translate-y-1 duration-300"
          onclick="Modal.open('${movie.id}')" data-movie-id="${movie.id}">
@@ -281,6 +284,7 @@ function movieCardHTML(movie) {
         <img src="${movie.posterUrl}" alt="${escapeHtml(movie.title)}" loading="lazy"
              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ${matchBadge}
+        ${langBadge}
         <button onclick="event.stopPropagation(); Modal.toggleFavorite('${movie.id}')"
           class="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 backdrop-blur hover:bg-black/80 transition">
           <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'text-red-500 fill-red-500' : 'text-white'}"></i>
@@ -306,47 +310,105 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// Some catalog entries don't have a verified YouTube trailer ID attached
+// (rather than guess and risk an embed pointing at the wrong video, we
+// link out to a YouTube search for the title instead).
+function trailerButtonHTML(movie, size = 'sm') {
+  const padding = size === 'lg' ? 'px-5 py-3 text-sm' : 'px-4 py-2.5 text-xs';
+  if (movie.trailerUrl) {
+    return `
+      <button onclick="Player.playTrailer('${movie.trailerUrl}')" class="flex items-center gap-2 ${padding} bg-[#E50914] hover:bg-red-700 text-white font-bold rounded-xl">
+        <i data-lucide="play" class="w-4 h-4"></i> Watch Trailer
+      </button>
+    `;
+  }
+  const query = encodeURIComponent(`${movie.title} ${movie.year || ''} official trailer`);
+  return `
+    <a href="https://www.youtube.com/results?search_query=${query}" target="_blank" rel="noopener noreferrer"
+      class="flex items-center gap-2 ${padding} bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold rounded-xl">
+      <i data-lucide="search" class="w-4 h-4"></i> Find Trailer
+    </a>
+  `;
+}
+
 /* ---------------------------------------------------------------------- */
 /* Catalog / Home page                                                     */
 /* ---------------------------------------------------------------------- */
 
 const Catalog = {
+  languageFilter: 'all',
+  visibleCount: 24,
+  pageSize: 24,
+
   async load() {
     try {
       State.movies = await api('/api/movies');
-      State.filteredMovies = State.movies;
-      Catalog.renderGrid();
+      Catalog._applyFilters();
     } catch (e) {
       toast('Failed to load catalog: ' + e.message, 'error');
     }
+  },
+
+  _applyFilters() {
+    const q = State.searchQuery.trim().toLowerCase();
+    State.filteredMovies = State.movies.filter(m => {
+      const matchesQuery = !q ||
+        m.title.toLowerCase().includes(q) ||
+        (m.genres || []).some(g => g.toLowerCase().includes(q)) ||
+        (m.director || '').toLowerCase().includes(q) ||
+        (m.language || '').toLowerCase().includes(q);
+      const matchesLang = Catalog.languageFilter === 'all' || m.language === Catalog.languageFilter;
+      return matchesQuery && matchesLang;
+    });
+    Catalog.visibleCount = Catalog.pageSize;
+    Catalog.renderGrid();
+    Catalog._renderLanguageChips();
   },
 
   renderGrid() {
     const grid = document.getElementById('movie-grid');
     if (!grid) return;
     if (State.filteredMovies.length === 0) {
-      grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500 text-sm">No movies matched your search. Try another title or genre.</div>`;
+      grid.innerHTML = `<div class="col-span-full text-center py-10 text-gray-500 text-sm">No movies matched your search. Try another title, genre, or language.</div>`;
     } else {
-      grid.innerHTML = State.filteredMovies.map(movieCardHTML).join('');
+      const visible = State.filteredMovies.slice(0, Catalog.visibleCount);
+      grid.innerHTML = visible.map(movieCardHTML).join('');
+    }
+    const loadMoreBtn = document.getElementById('movie-grid-load-more');
+    if (loadMoreBtn) {
+      const hasMore = State.filteredMovies.length > Catalog.visibleCount;
+      loadMoreBtn.classList.toggle('hidden', !hasMore);
+      if (hasMore) {
+        loadMoreBtn.textContent = `Show More Movies (${State.filteredMovies.length - Catalog.visibleCount} left)`;
+      }
     }
     if (window.lucide) lucide.createIcons();
+  },
+
+  loadMore() {
+    Catalog.visibleCount += Catalog.pageSize;
+    Catalog.renderGrid();
+  },
+
+  setLanguageFilter(lang) {
+    Catalog.languageFilter = lang;
+    Catalog._applyFilters();
+  },
+
+  _renderLanguageChips() {
+    document.querySelectorAll('.lang-filter-chip').forEach(chip => {
+      const active = chip.getAttribute('data-lang-filter') === Catalog.languageFilter;
+      chip.className = `lang-filter-chip text-xs px-3 py-1.5 rounded-full border transition ${
+        active ? 'bg-[#6C63FF] border-[#6C63FF] text-white' : 'bg-white/5 border-white/10 text-gray-400 hover:border-white/30'
+      }`;
+    });
   },
 
   onSearch(value) {
     State.searchQuery = value;
     const clearBtn = document.getElementById('search-clear-btn');
     clearBtn.classList.toggle('hidden', !value);
-    const q = value.trim().toLowerCase();
-    if (!q) {
-      State.filteredMovies = State.movies;
-    } else {
-      State.filteredMovies = State.movies.filter(m =>
-        m.title.toLowerCase().includes(q) ||
-        (m.genres || []).some(g => g.toLowerCase().includes(q)) ||
-        (m.director || '').toLowerCase().includes(q)
-      );
-    }
-    Catalog.renderGrid();
+    Catalog._applyFilters();
   },
 
   clearSearch() {
@@ -404,9 +466,7 @@ const Modal = {
             <div><span class="text-gray-500 font-bold">Cast:</span> ${(movie.cast || []).map(escapeHtml).join(', ')}</div>
           </div>
           <div class="flex flex-wrap gap-3 pt-2">
-            <button onclick="Player.playTrailer('${movie.trailerUrl}')" class="flex items-center gap-2 px-4 py-2.5 bg-[#E50914] hover:bg-red-700 text-white font-bold rounded-xl text-xs">
-              <i data-lucide="play" class="w-4 h-4"></i> Watch Trailer
-            </button>
+            ${trailerButtonHTML(movie, 'sm')}
             <button onclick="Modal.toggleWatchlist('${movie.id}')" id="modal-watchlist-btn" class="flex items-center gap-2 px-4 py-2.5 bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold rounded-xl text-xs">
               <i data-lucide="bookmark" class="w-4 h-4 ${isWatch ? 'fill-white' : ''}"></i> ${isWatch ? 'In Watchlist' : 'Add to Watchlist'}
             </button>
@@ -688,9 +748,7 @@ const Results = {
           </div>
           <p class="text-sm text-gray-300 leading-relaxed">${escapeHtml(movie.fullSynopsis || movie.description || '')}</p>
           <div class="flex flex-wrap gap-3 pt-2">
-            <button onclick="Player.playTrailer('${movie.trailerUrl}')" class="flex items-center gap-2 px-5 py-3 bg-[#E50914] hover:bg-red-700 text-white font-bold rounded-xl text-sm">
-              <i data-lucide="play" class="w-4 h-4"></i> Watch Trailer
-            </button>
+            ${trailerButtonHTML(movie, 'lg')}
             <button onclick="Modal.toggleWatchlist('${movie.id}')" class="flex items-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 border border-white/10 text-white font-bold rounded-xl text-sm">
               <i data-lucide="bookmark" class="w-4 h-4 ${isWatch ? 'fill-white' : ''}"></i> ${isWatch ? 'In Watchlist' : 'Add to Watchlist'}
             </button>

@@ -48,6 +48,10 @@ class Config:
     GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
     GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash')
 
+    # --- TMDB API (optional - enables real movie poster/backdrop artwork) ---
+    # Get a free key at https://www.themoviedb.org/settings/api
+    TMDB_API_KEY = os.environ.get('TMDB_API_KEY', '')
+
     # --- App metadata ---
     APP_URL = os.environ.get('APP_URL', 'http://localhost:5000')
     PORT = int(os.environ.get('PORT', 5000))

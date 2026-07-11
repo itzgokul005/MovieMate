@@ -65,6 +65,7 @@ class Movie(db.Model):
     trailer_url = db.Column(db.String(255), default='')
     director = db.Column(db.String(255), default='Unknown Director')
     cast_json = db.Column(db.Text, default='[]')  # JSON list of strings
+    language = db.Column(db.String(32), default='English')  # e.g. 'English', 'Tamil'
     created_by = db.Column(db.String(32), default='system')  # 'admin' | 'system'
 
     @property
@@ -98,6 +99,7 @@ class Movie(db.Model):
             'trailerUrl': self.trailer_url,
             'director': self.director,
             'cast': self.cast,
+            'language': self.language,
             'createdBy': self.created_by,
         }
         if match_percentage is not None:

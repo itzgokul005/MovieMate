@@ -16,9 +16,45 @@ SQLAlchemy and vanilla JavaScript instead of React/Express.
 | Auth | Plaintext password checks | Same login/signup flow, but passwords are hashed with Werkzeug for security |
 | AI | `@google/genai` (Node SDK) | `google-genai` (Python SDK), same prompts/schemas, same heuristic fallback when no API key is configured |
 | Charts (Admin) | Recharts | Chart.js (closest vanilla-JS equivalent; same bar-chart visuals) |
+| Movie catalog | 12 curated titles | **308 movies** (233 English + 75 Tamil), 50+ tagged per genre across all 12 genres, with a language filter on the Discover page |
+| Poster art | N/A | Optional real posters via the **TMDB API** (see below); generated placeholder art otherwise |
 
 Nothing about the visual design, navigation flow, quiz logic, recommendation
 scoring, or feature set was intentionally changed.
+
+## Real movie posters (TMDB)
+
+Every movie ships with generated placeholder art by default, so the app
+works immediately with zero setup. To show **real official poster and
+backdrop artwork** instead:
+
+1. Get a free API key at https://www.themoviedb.org/settings/api
+2. Add it to `.env`:
+   ```
+   TMDB_API_KEY=your_key_here
+   ```
+3. Run the one-time backfill command:
+   ```bash
+   flask --app app.py fetch-posters
+   ```
+   This looks up every movie in your catalog on TMDB and updates its
+   poster/backdrop URLs in the database. It only needs to be run once
+   (or again after adding a large batch of new movies) — takes a couple
+   of minutes for the full 308-movie catalog. New movies added later via
+   the Admin panel are looked up automatically at the moment they're added,
+   if `TMDB_API_KEY` is set.
+
+Without a TMDB key, the app is fully functional — it just uses
+generated color-coded placeholder art (movie title on a genre-tinted
+background) instead of real posters.
+
+## Trailers
+
+Only the original 12 curated movies ship with a verified YouTube trailer
+ID. The other movies added in the catalog expansion link out to a YouTube
+search for that title instead of guessing at a video ID (a wrong/fake
+embedded ID would be worse than no embed at all).
+
 
 ## Project structure
 
@@ -69,7 +105,7 @@ Visit **http://localhost:5000**. On first run the app automatically creates
 `instance/moviemate.db` (SQLite) and seeds:
 
 - The admin account — username `goku005`, password `goku005@`
-- The 12 curated movies from the original catalog
+- The full 308-movie catalog (English + Tamil), 50+ per genre
 
 Sign up for a normal account from the "Create Account" tab, or log in as the
 admin to reach the Admin Console (analytics, catalog manager, audit log).
@@ -113,3 +149,13 @@ changing what the user sees or does:
 
 - **Recharts → Chart.js** for the two Admin dashboard bar charts.
 - **Framer Motion → CSS transitions** for the login screen's subtle animations.
+
+## Data accuracy note
+
+The 292 movies added beyond the original 12 (titles, years, ratings,
+runtimes, directors, cast) were compiled from general knowledge rather than
+a live movie database, so treat ratings/runtimes as close approximations,
+not verified figures. Turning on TMDB (above) replaces the artwork with
+real data but doesn't overwrite the text metadata already in SQLite — if
+you want fully verified metadata too, that would need a further pass
+pulling title/year/rating/synopsis from the TMDB API as well as images.

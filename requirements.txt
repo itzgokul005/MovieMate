@@ -5,6 +5,7 @@ SQLAlchemy==2.0.36
 Werkzeug==3.1.3
 python-dotenv==1.2.2
 google-genai==2.4.0
+requests==2.33.1
 
 # --- Optional: MySQL support ---
 # Uncomment the line below if you want to connect to MySQL instead of SQLite.
